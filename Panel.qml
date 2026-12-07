@@ -370,6 +370,7 @@ Panel {
   readonly property bool bassExcludesSpatial: modelBase === "B173"
   // Over-ear (Headphone (1), B170): no case, so no find-a-bud tone.
   readonly property bool isOverEar: modelBase === "B170"
+  readonly property string deviceIcon: Model.deviceType(modelBase, deviceName, state)
   // Head-tracking is over-ear only; earbuds are Fixed/Off.
   readonly property bool hasHeadTracking: isOverEar
   readonly property bool superMic: connected && state.super_mic === true
@@ -968,9 +969,10 @@ Panel {
             fontFamily: root.fontFamily
             iconOpacity: root.connected ? 1.0 : 0.5
             iconComponent: Component {
-              PhosphorIcon {
-                iconSize: Style.space(34)
-                icon: "headphones"
+              DeviceIcon {
+                iconSize: Style.space(40)
+                deviceType: root.deviceIcon
+                showAccent: true
                 color: root.foreground
                 // The meta line already spells the mode out.
                 opacity: root.connected ? 1.0 : 0.5
