@@ -55,3 +55,28 @@ function summary(state) {
   if (state.charging === true) parts.push("charging")
   return parts.join(" · ")
 }
+
+// Adaptive icon kind: "headphone" for over-ear models (e.g. Nothing Headphone (1)),
+// "ear" for in-ear stem earbuds (e.g. Nothing Ear (3), CMF Buds).
+function deviceType(modelBase, deviceName, state) {
+  var base = String(modelBase || "").toUpperCase()
+  if (base === "B170") return "headphone"
+  if (base !== "" && base !== "UNKNOWN") return "ear"
+
+  if (state && state.connected === true) {
+    if (typeof state.single === "number"
+        && typeof state.left !== "number"
+        && typeof state.right !== "number") {
+      return "headphone"
+    }
+    if (typeof state.left === "number" || typeof state.right === "number") {
+      return "ear"
+    }
+  }
+
+  var name = String(deviceName || "")
+  if (/headphone|earphone|over[- ]?ear/i.test(name)) return "headphone"
+  if (/\bear\b|\bbuds?\b|ear\s*\(|stick/i.test(name)) return "ear"
+
+  return "ear"
+}
