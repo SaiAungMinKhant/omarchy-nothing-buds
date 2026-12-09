@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // State light for the bar icon. Shape carries the state, not just colour:
@@ -9,7 +10,7 @@ Item {
 
   property real dotSize: Style.space(7)
   property color accent: "#D71921"
-  property color muted: Color.foreground
+  property color muted: Commons.Color.foreground
 
   // "anc" | "trans" | "off" | "" -- anything else reads as off.
   property string mode: ""

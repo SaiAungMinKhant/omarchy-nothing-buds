@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import qs.Ui as Ui
 import "Model.js" as Model
@@ -48,10 +49,12 @@ Ui.BarWidget {
 
   readonly property color iconColor: panelLoader.item
     ? panelLoader.item.barIconColor
-    : Qt.darker(root.bar ? root.bar.barForeground : Color.foreground, 2.2)
+    : Qt.darker(root.bar ? root.bar.barForeground : Commons.Color.foreground, 2.2)
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  // One icon slot along the bar and the bar's full thickness across it, so the
+  // widget lines up on a top/bottom bar and on a left/right one alike.
+  implicitWidth: root.vertical ? root.barSize : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : root.barSize
 
   onBarChanged: injectPanel()
   onSettingsChanged: injectPanel()
@@ -114,6 +117,6 @@ Ui.BarWidget {
     mode: panelLoader.item && panelLoader.item.connected
       ? panelLoader.item.mode
       : "off"
-    outline: root.bar ? root.bar.background : Color.background
+    outline: root.bar ? root.bar.background : Commons.Color.background
   }
 }
