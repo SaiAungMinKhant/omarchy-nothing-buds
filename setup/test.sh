@@ -94,6 +94,10 @@ for f in lib.sh earbuds; do
     -e "s|^NB_GIT=.*|NB_GIT=$FAKE/git|" \
     -e "s|^NB_EARCTL_FALLBACK=.*|NB_EARCTL_FALLBACK=$FAKE/earctl|" \
     -e "s|^NB_PACTL=.*|NB_PACTL=$FAKE/pactl|" \
+    -e "s|^NB_READELF=.*|NB_READELF=$FAKE/readelf|" \
+    -e "s|^NB_OPENSSL_INCLUDE=.*|NB_OPENSSL_INCLUDE=$FAKE/ssl/include|" \
+    -e "s|^NB_OPENSSL3_INCLUDE=.*|NB_OPENSSL3_INCLUDE=$FAKE/ssl/include-3|" \
+    -e "s|^NB_OPENSSL3_LIB=.*|NB_OPENSSL3_LIB=$FAKE/ssl/lib-3|" \
     "$SUBJ/$f"
 done
 
@@ -101,6 +105,8 @@ assert_eq "lib.sh bluetoothctl rewritten" \
   "$(/usr/bin/grep -c "^NB_BT=$FAKE/bluetoothctl$" "$SUBJ/lib.sh")" "1"
 assert_eq "lib.sh earctl fallback rewritten" \
   "$(/usr/bin/grep -c "^NB_EARCTL_FALLBACK=$FAKE/earctl$" "$SUBJ/lib.sh")" "1"
+assert_eq "lib.sh OpenSSL paths rewritten" \
+  "$(/usr/bin/grep -cE "^NB_(READELF|OPENSSL_INCLUDE|OPENSSL3_INCLUDE|OPENSSL3_LIB)=$FAKE/" "$SUBJ/lib.sh")" "4"
 assert_eq "earbuds bluetoothctl rewritten" \
   "$(/usr/bin/grep -c "^NB_BT=$FAKE/bluetoothctl$" "$SUBJ/earbuds")" "1"
 assert_eq "earbuds earctl fallback rewritten" \
@@ -302,6 +308,7 @@ cat >"$FAKE/rustup" <<'EOF'
 [[ ${0##*/} == cargo ]] || exit 1
 fake=$(/usr/bin/dirname -- "$(/usr/bin/readlink -f -- "$0")")
 echo "cargo $*" >>"$fake/log"
+echo "cargo-env OPENSSL_LIB_DIR=${OPENSSL_LIB_DIR-unset} OPENSSL_INCLUDE_DIR=${OPENSSL_INCLUDE_DIR-unset} RUSTFLAGS=${RUSTFLAGS-unset} CARGO_ENCODED_RUSTFLAGS=${CARGO_ENCODED_RUSTFLAGS-unset} OPENSSL_DIR=${OPENSSL_DIR-unset}" >>"$fake/log"
 [[ $* == "build --release --locked" ]] || exit 1
 [[ ! -f "$fake/cargo-fail" ]] || exit 1
 /usr/bin/mkdir -p target/release
@@ -309,7 +316,34 @@ echo "cargo $*" >>"$fake/log"
 /usr/bin/chmod 755 target/release/earctl
 EOF
 
-for f in bluetoothctl systemctl yay pacman pactl git rustup; do
+# readelf reports the libraries in readelf-needed, else OpenSSL 3's.
+cat >"$FAKE/readelf" <<'EOF'
+#!/bin/bash
+fake=$(/usr/bin/dirname -- "$0")
+echo "readelf $*" >>"$fake/log"
+needed="libssl.so.3 libcrypto.so.3 libc.so.6"
+[[ ! -f "$fake/readelf-needed" ]] || needed=$(/usr/bin/cat -- "$fake/readelf-needed")
+for lib in $needed; do
+  printf ' 0x0000000000000001 (NEEDED)             Shared library: [%s]\n' "$lib"
+done
+EOF
+
+# OpenSSL trees: the system headers declare the major in ssl-major (3 unless
+# a scenario says otherwise), and a 3.x lives beside them.
+opensslv() { # dir major
+  /usr/bin/mkdir -p -- "$1/openssl"
+  printf '# ifndef OPENSSL_OPENSSLV_H\n# define OPENSSL_VERSION_MAJOR  %s\n# define OPENSSL_VERSION_MINOR  1\n' "$2" \
+    >"$1/openssl/opensslv.h"
+}
+opensslv "$FAKE/ssl/include" 3
+opensslv "$FAKE/ssl/include-3" 3
+/usr/bin/mkdir -p -- "$FAKE/ssl/lib-3"
+: >"$FAKE/ssl/lib-3/libssl.so.3"
+: >"$FAKE/ssl/lib-3/libcrypto.so.3"
+/usr/bin/ln -s libssl.so.3 "$FAKE/ssl/lib-3/libssl.so"
+/usr/bin/ln -s libcrypto.so.3 "$FAKE/ssl/lib-3/libcrypto.so"
+
+for f in bluetoothctl systemctl yay pacman pactl git rustup readelf; do
   /usr/bin/chmod 755 "$FAKE/$f"
 done
 
@@ -466,6 +500,81 @@ for failure in git-fail git-wrong-head cargo-fail systemctl-fail-enable; do
     assert_no_line "$failure never runs Cargo" "cargo" "$FAKE/log"
   fi
 done
+
+step "S5e: on OpenSSL 4 the build uses the OpenSSL 3 beside it, or stops before fetching"
+S=$H/.local/state/io.github.saiaungminkhant.nothing-buds
+# OpenSSL 3 system: the build gets no extra environment and no link check.
+new_home
+log_reset
+run_pty install.sh >/dev/null
+assert_rc "OpenSSL 3 install" 0 "$?"
+assert_line "no OpenSSL override on OpenSSL 3" "cargo-env OPENSSL_LIB_DIR=unset OPENSSL_INCLUDE_DIR=unset RUSTFLAGS=unset" "$FAKE/log"
+assert_no_line "no link check on OpenSSL 3" "readelf" "$FAKE/log"
+
+# OpenSSL 4 with 3.x installed beside it; a stray encoded RUSTFLAGS from the
+# caller would replace RUSTFLAGS in Cargo, so it must not reach the build.
+opensslv "$FAKE/ssl/include" 4
+new_home
+log_reset
+CARGO_ENCODED_RUSTFLAGS=-Cbogus OPENSSL_DIR=/nonexistent run_pty install.sh >"$T/out" 2>&1
+assert_rc "OpenSSL 4 install with OpenSSL 3 beside it" 0 "$?"
+assert_line "build pointed at OpenSSL 3" "cargo-env OPENSSL_LIB_DIR=$FAKE/ssl/lib-3 OPENSSL_INCLUDE_DIR=$FAKE/ssl/include-3 RUSTFLAGS=-L native=$FAKE/ssl/lib-3 CARGO_ENCODED_RUSTFLAGS=unset OPENSSL_DIR=unset" "$FAKE/log"
+assert_line "still the locked build" "cargo build --release --locked" "$FAKE/log"
+assert_line "linked libraries checked" "readelf -d" "$FAKE/log"
+assert_line "says which OpenSSL it builds against" "System OpenSSL is 4.x" "$T/out"
+assert_exists "built earctl" "$H/.local/bin/earctl"
+run_install --check
+assert_rc "check passes after an OpenSSL 3 build" 0 "$?"
+
+# A binary that linked the 4.x libssl is not installed.
+new_home
+log_reset
+echo "libssl.so.4 libcrypto.so.4 libc.so.6" >"$FAKE/readelf-needed"
+run_pty install.sh >"$T/out" 2>&1
+rc=$?
+/usr/bin/rm -f -- "$FAKE/readelf-needed"
+assert_rc "earctl linked against OpenSSL 4 is refused" 2 "$rc"
+assert_line "names the library it linked" "linked libssl.so.4" "$T/out"
+assert_gone "no binary" "$H/.local/bin/earctl"
+assert_gone "no wrapper" "$H/.local/bin/earbuds"
+assert_gone "no unit" "$H/.config/systemd/user/earctl.service"
+assert_gone "state rolled back" "$S"
+
+# Without readelf the link cannot be checked, so nothing is installed.
+new_home
+log_reset
+/usr/bin/chmod 644 "$FAKE/readelf"
+run_pty install.sh >/dev/null 2>&1
+rc=$?
+/usr/bin/chmod 755 "$FAKE/readelf"
+assert_rc "missing readelf refuses the build" 2 "$rc"
+assert_gone "no binary without a link check" "$H/.local/bin/earctl"
+assert_gone "state rolled back without readelf" "$S"
+
+# OpenSSL 4 and no 3.x: stop before anything is fetched or built.
+/usr/bin/mv -- "$FAKE/ssl/include-3" "$FAKE/ssl/include-3.away"
+new_home
+log_reset
+run_pty install.sh >"$T/out" 2>&1
+rc=$?
+/usr/bin/mv -- "$FAKE/ssl/include-3.away" "$FAKE/ssl/include-3"
+assert_rc "OpenSSL 4 without OpenSSL 3 stops" 2 "$rc"
+assert_line "says what to install" "pacman -S openssl-3" "$T/out"
+assert_no_line "nothing fetched" "git" "$FAKE/log"
+assert_no_line "nothing built" "cargo" "$FAKE/log"
+assert_gone "no wrapper" "$H/.local/bin/earbuds"
+assert_gone "state rolled back" "$S"
+
+# Headers present but the 3.x libraries missing: same stop.
+/usr/bin/mv -- "$FAKE/ssl/lib-3/libssl.so" "$FAKE/ssl/libssl.so.away"
+new_home
+log_reset
+run_pty install.sh >/dev/null 2>&1
+rc=$?
+/usr/bin/mv -- "$FAKE/ssl/libssl.so.away" "$FAKE/ssl/lib-3/libssl.so"
+assert_rc "OpenSSL 3 headers without its libssl stop" 2 "$rc"
+assert_no_line "nothing fetched without libssl" "git" "$FAKE/log"
+opensslv "$FAKE/ssl/include" 3
 
 step "S5d: version 0.0.2 package ownership still supports uninstall"
 new_home
