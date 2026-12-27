@@ -8,6 +8,8 @@ bar widget.
 The panel follows your Omarchy theme. Both shots are the same build, on CMF
 Buds 2.
 
+- The bar icon and the panel art match the paired device: Ear, Ear (stick),
+  Ear (open), Headphone, CMF Buds, Clip, Neckband and Headphone Pro.
 - A dot on the bar icon carries the mode. Filled for ANC, hollow for
   transparency, drained when off or disconnected.
 - Noise control: off, transparency, and ANC at low, mid, high or adaptive.
@@ -280,6 +282,11 @@ systemctl --user stop earctl.service
 ## Licenses
 
 MIT. See [LICENSE](LICENSE).
+
+The device art in `icons/` is part of this plugin. The Ear (3) and Headphone (1)
+drawings are by [@Carloj005](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/12).
+The rest is drawn in `icons/src/`: run `icons/src/build.sh` after editing an SVG
+there, and `node icons/src/test.mjs` after changing which device gets which art.
 
 The bundled [Phosphor Icons](https://phosphoricons.com) path data is also MIT.
 Its notice is in [licenses/phosphor-LICENSE](licenses/phosphor-LICENSE).

@@ -77,11 +77,11 @@ Ui.BarWidget {
 
     // Only the glyph goes in iconComponent. The bar measures everything
     // painted there and scales it to the shared icon size, so a dot inside
-    // would shrink the headphones and shift with them. The dot overlays below.
+    // would shrink the glyph and shift with it. The dot overlays below.
     iconComponent: Component {
       PhosphorIcon {
         iconSize: Style.bar.iconCanvas
-        icon: "headphones"
+        icon: Model.deviceArt(panelLoader.item ? panelLoader.item.deviceKind : "").glyph
         color: root.iconColor
       }
     }
