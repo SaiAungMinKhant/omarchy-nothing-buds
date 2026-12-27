@@ -38,7 +38,7 @@ See [RFCOMM channel](#rfcomm-channel).
 | `bluez-utils` | `bluetoothctl`, for link state and connect/disconnect |
 | `jq` | The wrapper builds its JSON output with it |
 | `perl` | Reads config and state files without following symlinks. Git already depends on it |
-| OpenSSL 3 | Only to build earctl, whose locked dependencies accept OpenSSL 1.0.2 to 3.x. On a system that has moved to OpenSSL 4, as Arch has, setup builds against the OpenSSL 3 installed beside it (`/usr/lib/openssl-3`, Arch package `openssl-3`) and checks that the binary loads `libssl.so.3` before installing it. Without it, setup stops before fetching anything and says what to install |
+| OpenSSL 3 | Only to build earctl, whose locked dependencies accept OpenSSL 1.0.2 to 3.x. On a system that has moved to OpenSSL 4, as Arch has, setup builds against the OpenSSL 3 installed beside it (`/usr/lib/openssl-3`, Arch package `openssl-3`) and checks with `readelf` (`binutils`) that the binary loads `libssl.so.3` before installing it. Without OpenSSL 3, setup stops before fetching anything and says what to install |
 
 Dependencies are invoked by absolute path (`/usr/bin/bluetoothctl`,
 `/usr/bin/jq`, `/usr/bin/perl`, `/usr/bin/earctl` or the recorded one below, `omarchy-launch-tui`
@@ -102,7 +102,8 @@ in the plugin folder, the unit exists, earctl is found, and an earctl this
 plugin built matches the pinned commit. It changes nothing and asks nothing.
 
 Installer exit codes: `0` done · `1` (`--check` only) missing or out of date ·
-`2` earctl missing or built from an older pin, needs a terminal · `3` base dependency missing · `4`
+`2` earctl missing or built from an older pin and needs a terminal, or its build failed or lacks a
+requirement · `3` base dependency missing · `4`
 consent not given · `5` pre-existing object refused · `6` operational failure
 (everything rolled back).
 
@@ -278,6 +279,21 @@ another one:
 ```sh
 systemctl --user stop earctl.service
 ```
+
+## Contributors
+
+Thank you to everyone who has sent a pull request:
+
+| | |
+|---|---|
+| [@kasemeyer](https://github.com/kasemeyer) | Ear (3) controls and the codec selector ([#3](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/3)), Headphone (1) support ([#8](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/8)) |
+| [@coryblische](https://github.com/coryblische) | Switching between several paired buds ([#11](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/11)) |
+| [@johannSo](https://github.com/johannSo) | Qt 6.12 and OpenSSL 4 support ([#13](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/13)) |
+| [@Carloj005](https://github.com/Carloj005) | Device icons, and the Ear (3) and Headphone (1) drawings ([#12](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/12)) |
+| [@zeeshan-origin](https://github.com/zeeshan-origin) | Asking before ringing the buds ([#1](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/1)) |
+
+[earctl](https://github.com/DaanHessen/earctl) by
+[@DaanHessen](https://github.com/DaanHessen) does the talking to the buds.
 
 ## Licenses
 
