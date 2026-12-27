@@ -91,12 +91,64 @@ built_earctl_commit() {
   printf '%s' "${rec%$'\r'}"
 }
 
+# Major version an opensslv.h under $1 declares. Empty when the header is
+# absent or declares none, as 1.x headers do.
+openssl_major() {
+  local line
+  line=$($NB_GREP -m 1 -E '^#[[:space:]]*define[[:space:]]+OPENSSL_VERSION_MAJOR[[:space:]]+[0-9]+[[:space:]]*$' \
+    -- "$1/openssl/opensslv.h" 2>/dev/null) || return 0
+  [[ $line =~ ([0-9]+)[[:space:]]*$ ]] && printf '%s' "${BASH_REMATCH[1]}"
+  return 0
+}
+
+# Extra environment for the earctl build, decided before anything is fetched.
+# OpenSSL 3 or older needs none. On 4.x the build is pointed at the 3.x
+# installed beside it, or stops and says what to install.
+build_env=()
+openssl3_build=0
+plan_openssl() {
+  local major
+  major=$(openssl_major "$NB_OPENSSL_INCLUDE")
+  [[ -n $major ]] && (( major >= 4 )) || return 0
+  if [[ $(openssl_major "$NB_OPENSSL3_INCLUDE") != 3 ||
+        ! -e $NB_OPENSSL3_LIB/libssl.so || ! -e $NB_OPENSSL3_LIB/libcrypto.so ]]; then
+    nb_fail 2 "earctl builds only against OpenSSL 3 and this system has OpenSSL $major. Install OpenSSL 3 beside it (on Arch: sudo pacman -S openssl-3) and run setup again"
+  fi
+  say "System OpenSSL is $major.x; building earctl against OpenSSL 3 from $NB_OPENSSL3_LIB"
+  # RUSTFLAGS search paths come before the ones build scripts add, so -lssl
+  # resolves here and not to the 4.x libssl.so in the default library
+  # directory. Variables that would override these are cleared.
+  build_env=(
+    -u CARGO_ENCODED_RUSTFLAGS -u OPENSSL_DIR -u OPENSSL_LIBS -u OPENSSL_STATIC
+    "OPENSSL_LIB_DIR=$NB_OPENSSL3_LIB"
+    "OPENSSL_INCLUDE_DIR=$NB_OPENSSL3_INCLUDE"
+    "RUSTFLAGS=-L native=$NB_OPENSSL3_LIB"
+  )
+  openssl3_build=1
+}
+
+# A binary compiled for OpenSSL 3 must load OpenSSL 3. Linking the 4.x
+# libssl instead still builds and starts, with bindings that do not match.
+verify_openssl_link() {
+  local soname
+  [[ -x $NB_READELF ]] ||
+    nb_fail 2 "cannot check which OpenSSL earctl linked: $NB_READELF is missing (install binutils)"
+  while IFS= read -r soname; do
+    case $soname in
+      libssl.so.3|libcrypto.so.3) ;;
+      *) nb_fail 2 "earctl was compiled for OpenSSL 3 but linked $soname; not installing it" ;;
+    esac
+  done < <($NB_READELF -d -- "$1" 2>/dev/null | $NB_HEAD -c 65536 |
+    $NB_SED -nE 's/.*\(NEEDED\).*\[(lib(ssl|crypto)\.so[^]]*)\].*/\1/p')
+}
+
 # Fetch the pinned commit, check it out detached, verify HEAD, build with the
 # committed lockfile, and publish over $NB_BIN_DIR/earctl. Terminal only.
 build_earctl() {
   local earctl_cargo got
   earctl_cargo=$(nb_cargo) ||
     nb_fail 2 "need a Rust toolchain to build pinned earctl; install Rust and re-run"
+  plan_openssl
   say "Building earctl $earctl_commit from source"
   build_tmp=$($NB_MKTEMP -d) || nb_fail 6 "mktemp failed"
 
@@ -110,8 +162,9 @@ build_earctl() {
   [[ $got == "$earctl_commit" ]] ||
     nb_fail 2 "earctl checkout is $got, expected $earctl_commit"
 
-  (cd "$build_tmp/earctl" && "$earctl_cargo" build --release --locked) ||
+  (cd "$build_tmp/earctl" && $NB_ENV "${build_env[@]}" "$earctl_cargo" build --release --locked) ||
     nb_fail 2 "earctl build failed"
+  (( ! openssl3_build )) || verify_openssl_link "$build_tmp/earctl/target/release/earctl"
 
   # Same ownership checks as everywhere else: a foreign ~/.local/bin/earctl is refused.
   nb_install_file "$build_tmp/earctl/target/release/earctl" "$NB_BIN_DIR/earctl" 755

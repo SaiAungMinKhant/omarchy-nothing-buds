@@ -45,11 +45,21 @@ NB_SHA=/usr/bin/sha256sum
 NB_TEST=/usr/bin/test
 NB_READLINK=/usr/bin/readlink
 NB_EARCTL_FALLBACK=/usr/bin/earctl
+NB_READELF=/usr/bin/readelf
+
+# OpenSSL the earctl build compiles and links against. The openssl-sys in
+# earctl's lockfile accepts OpenSSL 1.0.2 to 3.x only. A distribution that has
+# moved to 4.x (Arch, from late 2026) keeps 3.x beside it, which the build is
+# pointed at instead.
+NB_OPENSSL_INCLUDE=/usr/include
+NB_OPENSSL3_INCLUDE=/usr/include/openssl-3
+NB_OPENSSL3_LIB=/usr/lib/openssl-3
 
 NB_BASENAME=/usr/bin/basename
 NB_CHMOD=/usr/bin/chmod
 NB_CP=/usr/bin/cp
 NB_DIRNAME=/usr/bin/dirname
+NB_ENV=/usr/bin/env
 NB_GREP=/usr/bin/grep
 NB_AWK=/usr/bin/awk
 NB_SED=/usr/bin/sed

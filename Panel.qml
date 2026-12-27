@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -388,8 +389,8 @@ Panel {
   readonly property var codecs: connected && state.codecs ? state.codecs : []
 
   // Theme bindings as in every first-party panel; 1.55 is the shared "inactive" dim.
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color barIconColor: connected && mode !== "" && mode !== "off"
@@ -933,7 +934,7 @@ Panel {
         opened: root.ringConfirmOpen
         message: "This will ring the earbuds loudly,\nare you sure?"
         confirmText: "Ring"
-        background: root.bar ? root.bar.background : Color.background
+        background: root.bar ? root.bar.background : Commons.Color.background
         foreground: root.foreground
         urgent: root.urgent
         fontFamily: root.fontFamily
@@ -1007,7 +1008,7 @@ Panel {
             options: root.deviceOptions
             value: root.activeAddress
             foreground: root.foreground
-            background: root.bar ? root.bar.background : Color.background
+            background: root.bar ? root.bar.background : Commons.Color.background
             fontFamily: root.fontFamily
             onChanged: function(v) { root.pickDevice(v) }
           }
@@ -1589,7 +1590,7 @@ Panel {
           anchors.centerIn: parent
           iconSize: Style.space(22)
           icon: choice.iconName
-          color: choice.selected ? Color.popups.background : root.foreground
+          color: choice.selected ? Commons.Color.popups.background : root.foreground
         }
       }
 
@@ -1646,7 +1647,7 @@ Panel {
           anchors.centerIn: parent
           iconSize: Style.space(22)
           icon: modeButton.iconName
-          color: modeButton.selected ? Color.popups.background : root.foreground
+          color: modeButton.selected ? Commons.Color.popups.background : root.foreground
         }
       }
 
