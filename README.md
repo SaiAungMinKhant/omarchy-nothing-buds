@@ -279,6 +279,21 @@ another one:
 systemctl --user stop earctl.service
 ```
 
+## Contributors
+
+Thank you to everyone who has sent a pull request:
+
+| | |
+|---|---|
+| [@kasemeyer](https://github.com/kasemeyer) | Ear (3) controls and the codec selector ([#3](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/3)), Headphone (1) support ([#8](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/8)) |
+| [@coryblische](https://github.com/coryblische) | Switching between several paired buds ([#11](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/11)) |
+| [@johannSo](https://github.com/johannSo) | Qt 6.12 and OpenSSL 4 support ([#13](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/13)) |
+| [@Carloj005](https://github.com/Carloj005) | Device icons, and the Ear (3) and Headphone (1) drawings ([#12](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/12)) |
+| [@zeeshan-origin](https://github.com/zeeshan-origin) | Asking before ringing the buds ([#1](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/1)) |
+
+[earctl](https://github.com/DaanHessen/earctl) by
+[@DaanHessen](https://github.com/DaanHessen) does the talking to the buds.
+
 ## Licenses
 
 MIT. See [LICENSE](LICENSE).
