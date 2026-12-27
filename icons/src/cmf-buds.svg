@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-8 -8 916 718">
+<style>*{fill:#000;stroke:#fff;stroke-width:9.7;stroke-linecap:round;stroke-linejoin:round}.f{stroke-width:4.8}.n{fill:none}.w{fill:#fff;stroke:none}.s{fill:url(#dots);stroke:none}.accent{fill:#D71921;stroke:none}</style>
+<defs><pattern id="dots" width="12.5" height="12.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle class="w" cx="6.25" cy="6.25" r="2.24"/></pattern></defs>
+<defs><g id="b">
+<path d="M78 146C30 160 2 205 2 256c0 74 58 132 130 132 20 0 38-4 52-11V150z"/>
+<path class="f n" d="M36 190c-14 44-4 98 34 138"/>
+<path d="M262 2c96 0 170 70 170 154 0 66-36 120-90 150H184C112 330 58 270 58 192 58 88 158 2 262 2z"/>
+<path d="M262 2c96 0 170 70 170 154 0 66-36 120-90 150l-158 40C116 330 70 268 70 190 70 88 158 2 262 2z"/>
+<path class="s" d="M70 190c0 78 46 140 114 156V210c-40-8-70-40-84-92-20 22-30 46-30 72z"/><path class="s" d="M342 306c54-30 90-84 90-150 0-40-16-76-44-104 16 74 2 142-46 190z"/>
+<rect x="183" y="67" width="160" height="632" rx="80"/><path class="f n" d="M201 560V148c0-34 28-62 62-62s62 28 62 62v412"/>
+<circle class="f" cx="263" cy="146" r="37"/><circle class="f n" cx="263" cy="146" r="21"/><rect class="w" x="356" y="132" width="17" height="35" rx="8.5"/>
+<path class="f n" d="M201 610c0 40 28 68 62 68s62-28 62-68"/>
+</g></defs>
+<use xlink:href="#b"/>
+<use xlink:href="#b" transform="matrix(-1 0 0 1 900 0)"/>
+
+</svg>

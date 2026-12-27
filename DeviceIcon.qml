@@ -2,27 +2,19 @@ import QtQuick
 import QtQuick.Effects
 import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
+import "Model.js" as Model
 
-// Adaptive Nothing device icon driven by cropped alpha-mask + red-accent PNGs.
-// The mask layer is pure white RGB with luminance encoded in alpha, tinted live
-// to `root.color` via QtQuick.Effects MultiEffect so it adapts cleanly to dark,
-// light, and colored Omarchy themes. Optical bar assets reinforce main strokes
-// at small bar sizes (< 24px) while hero assets keep full fine linework.
+// Panel art for the paired device: white line art tinted to the theme, with
+// the device's red parts overlaid untinted. Too fine for the bar, which draws
+// the matching "device-" glyph in PhosphorIcon.qml. icons/src/ has the sources.
 Item {
   id: root
 
   property real iconSize: Style.font.icon
   property color color: Commons.Color.foreground
-  // "ear" | "headphone"
-  property string deviceType: "ear"
-  property bool showAccent: true
-  property real accentOpacity: 1.0
 
-  readonly property bool isHeadphone: deviceType === "headphone"
-  readonly property bool useBarAsset: iconSize < 24
-  readonly property string assetPrefix: (isHeadphone ? "icons/headphone" : "icons/ear")
-    + (useBarAsset ? "-bar" : "")
+  // Key into Model.DEVICE_ART.
+  property string kind: "ear"
 
   width: iconSize
   height: iconSize
@@ -30,17 +22,12 @@ Item {
   implicitHeight: iconSize
 
   Image {
-    id: maskImg
     anchors.fill: parent
     fillMode: Image.PreserveAspectFit
-    smooth: true
     mipmap: true
-    asynchronous: false
-    source: Qt.resolvedUrl(root.assetPrefix + "-mask.png")
+    source: Qt.resolvedUrl("icons/" + root.kind + "-mask.png")
 
     layer.enabled: true
-    layer.smooth: true
-    layer.mipmap: true
     layer.effect: MultiEffect {
       colorization: 1.0
       colorizationColor: root.color
@@ -48,14 +35,10 @@ Item {
   }
 
   Image {
-    id: accentImg
     anchors.fill: parent
     fillMode: Image.PreserveAspectFit
-    smooth: true
     mipmap: true
-    asynchronous: false
-    visible: root.showAccent
-    opacity: root.accentOpacity
-    source: Qt.resolvedUrl(root.assetPrefix + "-accent.png")
+    visible: Model.deviceArt(root.kind).accent
+    source: visible ? Qt.resolvedUrl("icons/" + root.kind + "-accent.png") : ""
   }
 }

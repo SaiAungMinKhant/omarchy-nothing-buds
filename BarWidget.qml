@@ -47,12 +47,6 @@ Ui.BarWidget {
     target.hostWidget = root
   }
 
-  // Optional override for offscreen previews (`omarchy agent look plugin --set previewDevice=headphone`).
-  property string previewDevice: ""
-  readonly property string deviceIcon: previewDevice !== ""
-    ? previewDevice
-    : (panelLoader.item ? panelLoader.item.deviceIcon : "ear")
-
   readonly property color iconColor: panelLoader.item
     ? panelLoader.item.barIconColor
     : Qt.darker(root.bar ? root.bar.barForeground : Commons.Color.foreground, 2.2)
@@ -83,13 +77,12 @@ Ui.BarWidget {
 
     // Only the glyph goes in iconComponent. The bar measures everything
     // painted there and scales it to the shared icon size, so a dot inside
-    // would shrink the headphones and shift with them. The dot overlays below.
+    // would shrink the glyph and shift with it. The dot overlays below.
     iconComponent: Component {
-      DeviceIcon {
+      PhosphorIcon {
         iconSize: Style.bar.iconCanvas
-        deviceType: root.deviceIcon
+        icon: Model.deviceArt(panelLoader.item ? panelLoader.item.deviceKind : "").glyph
         color: root.iconColor
-        accentOpacity: panelLoader.item && panelLoader.item.connected ? 1.0 : 0.45
       }
     }
 

@@ -56,27 +56,68 @@ function summary(state) {
   return parts.join(" · ")
 }
 
-// Adaptive icon kind: "headphone" for over-ear models (e.g. Nothing Headphone (1)),
-// "ear" for in-ear stem earbuds (e.g. Nothing Ear (3), CMF Buds).
-function deviceType(modelBase, deviceName, state) {
-  var base = String(modelBase || "").toUpperCase()
-  if (base === "B170") return "headphone"
-  if (base !== "" && base !== "UNKNOWN") return "ear"
-
-  if (state && state.connected === true) {
-    if (typeof state.single === "number"
-        && typeof state.left !== "number"
-        && typeof state.right !== "number") {
-      return "headphone"
-    }
-    if (typeof state.left === "number" || typeof state.right === "number") {
-      return "ear"
-    }
-  }
-
-  var name = String(deviceName || "")
-  if (/headphone|earphone|over[- ]?ear/i.test(name)) return "headphone"
-  if (/\bear\b|\bbuds?\b|ear\s*\(|stick/i.test(name)) return "ear"
-
-  return "ear"
+// Art per silhouette. The panel draws icons/<kind>-mask.png plus, for devices
+// with red on them, icons/<kind>-accent.png; the bar draws `glyph`, a
+// PhosphorIcon key.
+var DEVICE_ART = {
+  "ear":           { glyph: "device-ear",            accent: true },
+  "ear-stick":     { glyph: "device-ear-stick",      accent: true },
+  "ear-open":      { glyph: "device-ear-open",       accent: true },
+  "cmf-buds":      { glyph: "device-cmf-buds",       accent: false },
+  "cmf-clip":      { glyph: "device-cmf-clip",       accent: false },
+  "cmf-neckband":  { glyph: "device-cmf-neckband",   accent: false },
+  "headphone":     { glyph: "device-headphone",      accent: true },
+  "headphone-a":   { glyph: "device-headphone",      accent: true },
+  "cmf-headphone": { glyph: "device-cmf-headphone",  accent: false }
 }
+
+// Codes earctl does not resolve yet are here too, from BudsLink's device list.
+var DEVICE_BY_MODEL = {
+  "B181": "ear",            // Ear (1)
+  "B155": "ear",            // Ear (2)
+  "B171": "ear",            // Ear
+  "B162": "ear",            // Ear (a)
+  "B183": "ear",            // Ear (a)
+  "B173": "ear",            // Ear (3)
+  "B190": "ear",            // Ear (3a)
+  "B157": "ear-stick",      // Ear (stick)
+  "B174": "ear-open",       // Ear (open)
+  "B163": "cmf-buds",       // CMF Buds Pro
+  "B168": "cmf-buds",       // CMF Buds
+  "B172": "cmf-buds",       // CMF Buds Pro 2
+  "B187": "cmf-buds",       // CMF Buds Pro 2
+  "B179": "cmf-buds",       // CMF Buds 2
+  "B184": "cmf-buds",       // CMF Buds 2 Plus
+  "B185": "cmf-buds",       // CMF Buds 2a
+  "B193": "cmf-buds",       // CMF Buds Neo
+  "B164": "cmf-neckband",   // CMF Neckband Pro
+  "B170": "headphone",      // Headphone (1)
+  "B186": "headphone-a",    // Headphone (a)
+  "B198": "headphone-a",    // Headphone (a)
+  "B175": "cmf-headphone"   // CMF Headphone Pro
+}
+
+// First match wins, so the narrower names come first.
+var DEVICE_BY_NAME = [
+  [/headphone \(a\)/i,              "headphone-a"],
+  [/cmf headphone|headphone pro/i,  "cmf-headphone"],
+  [/headphone/i,                    "headphone"],
+  [/neckband/i,                     "cmf-neckband"],
+  [/\bclip\b/i,                     "cmf-clip"],
+  [/ear \(?stick/i,                 "ear-stick"],
+  [/ear \(?open/i,                  "ear-open"],
+  [/\bcmf\b|\bbuds\b/i,            "cmf-buds"],
+  [/\bear\b/i,                      "ear"]
+]
+
+// Key into DEVICE_ART. The model code is only known while connected, so the
+// Bluetooth name decides the rest of the time. A lone battery means over-ear.
+function deviceKind(modelBase, name, state) {
+  var kind = DEVICE_BY_MODEL[String(modelBase || "").toUpperCase()]
+  if (kind) return kind
+  for (var i = 0; i < DEVICE_BY_NAME.length; i++)
+    if (DEVICE_BY_NAME[i][0].test(String(name || ""))) return DEVICE_BY_NAME[i][1]
+  return state && typeof state.single === "number" ? "headphone" : "ear"
+}
+
+function deviceArt(kind) { return DEVICE_ART[kind] || DEVICE_ART["ear"] }
