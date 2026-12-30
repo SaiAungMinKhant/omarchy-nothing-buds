@@ -283,7 +283,6 @@ systemctl --user stop earctl.service
 ## Contributors
 
 <a href="https://github.com/SaiAungMinKhant"><img src="https://github.com/SaiAungMinKhant.png?size=100" width="50" height="50" alt="@SaiAungMinKhant" title="@SaiAungMinKhant: maintainer"></a>
-<a href="https://github.com/claude"><img src="https://github.com/claude.png?size=100" width="50" height="50" alt="@claude" title="@claude: co-author on many commits"></a>
 <a href="https://github.com/kasemeyer"><img src="https://github.com/kasemeyer.png?size=100" width="50" height="50" alt="@kasemeyer" title="@kasemeyer: Ear (3) and Headphone (1) support, codec selector"></a>
 <a href="https://github.com/johannSo"><img src="https://github.com/johannSo.png?size=100" width="50" height="50" alt="@johannSo" title="@johannSo: Qt 6.12 and OpenSSL 4 support"></a>
 <a href="https://github.com/coryblische"><img src="https://github.com/coryblische.png?size=100" width="50" height="50" alt="@coryblische" title="@coryblische: switching between paired buds"></a>
