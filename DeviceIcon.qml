@@ -6,7 +6,7 @@ import "Model.js" as Model
 
 // Panel art for the paired device: white line art tinted to the theme, with
 // the device's red parts overlaid untinted. Too fine for the bar, which draws
-// the matching "device-" glyph in PhosphorIcon.qml. icons/src/ has the sources.
+// the matching "device-" glyph in GlyphIcon.qml. icons/src/ has the sources.
 Item {
   id: root
 

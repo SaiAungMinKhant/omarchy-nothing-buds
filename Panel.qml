@@ -1352,7 +1352,7 @@ Panel {
               visible: root.hasHeadTracking
               width: parent.cellWidth
               label: "Head-tracking"
-              iconName: "crosshair"
+              iconName: "spatial-head-tracking"
               selected: root.spatialMode === "head_tracking"
               onChosen: root.setSpatial("head_tracking")
             }
@@ -1360,7 +1360,7 @@ Panel {
             ChoiceButton {
               width: parent.cellWidth
               label: "Fixed"
-              iconName: "circle-dashed"
+              iconName: "spatial-fixed"
               selected: root.spatialMode === "fixed"
               onChosen: root.setSpatial("fixed")
             }
@@ -1368,7 +1368,7 @@ Panel {
             ChoiceButton {
               width: parent.cellWidth
               label: "Off"
-              iconName: "prohibit"
+              iconName: "spatial-off"
               selected: root.spatialMode === "off"
               onChosen: root.setSpatial("off")
             }
@@ -1586,7 +1586,7 @@ Panel {
 
         Behavior on color { ColorAnimation { duration: 180 } }
 
-        PhosphorIcon {
+        GlyphIcon {
           anchors.centerIn: parent
           iconSize: Style.space(22)
           icon: choice.iconName
@@ -1618,9 +1618,8 @@ Panel {
     property string value: ""
     property string label: ""
 
-    // ear-slash blocks, ear lets through, prohibit is off (as in Nothing X).
-    readonly property string iconName: value === "trans" ? "ear"
-      : (value === "off" ? "prohibit" : "ear-slash")
+    readonly property string iconName: value === "trans" ? "anc-transparency"
+      : (value === "off" ? "anc-off" : "anc-on")
 
     readonly property bool selected: root.shownMode === value
     readonly property real diameter: Style.space(44)
@@ -1643,7 +1642,7 @@ Panel {
 
         Behavior on color { ColorAnimation { duration: 180 } }
 
-        PhosphorIcon {
+        GlyphIcon {
           anchors.centerIn: parent
           iconSize: Style.space(22)
           icon: modeButton.iconName

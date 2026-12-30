@@ -6,13 +6,17 @@ const root = new URL("../../", import.meta.url)
 const read = f => readFileSync(new URL(f, root), "utf8")
 const M = new Function(read("Model.js").replace(".pragma library", "")
   + "\nreturn { DEVICE_ART, DEVICE_BY_MODEL, deviceKind, deviceArt }")()
-const glyphs = read("PhosphorIcon.qml")
+const glyphs = read("GlyphIcon.qml")
 
 for (const [kind, art] of Object.entries(M.DEVICE_ART)) {
   assert(existsSync(new URL(`icons/${kind}-mask.png`, root)), `${kind} mask`)
   assert.equal(existsSync(new URL(`icons/${kind}-accent.png`, root)), art.accent, `${kind} accent`)
   assert(glyphs.includes(`"${art.glyph}": "M`), `${kind} glyph ${art.glyph}`)
 }
+// Every noise control and spatial icon the panel names exists.
+const used = [...read("Panel.qml").matchAll(/"((?:anc|spatial)-[a-z-]+)"/g)].map(m => m[1])
+assert.equal(used.length, 6)
+for (const name of used) assert(glyphs.includes(`"${name}": "M`), `glyph ${name}`)
 for (const [code, kind] of Object.entries(M.DEVICE_BY_MODEL)) assert(M.DEVICE_ART[kind], code)
 
 const names = {
