@@ -282,15 +282,12 @@ systemctl --user stop earctl.service
 
 ## Contributors
 
-Thank you to everyone who has sent a pull request:
-
-| | |
-|---|---|
-| [@kasemeyer](https://github.com/kasemeyer) | Ear (3) controls and the codec selector ([#3](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/3)), Headphone (1) support ([#8](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/8)) |
-| [@coryblische](https://github.com/coryblische) | Switching between several paired buds ([#11](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/11)) |
-| [@johannSo](https://github.com/johannSo) | Qt 6.12 and OpenSSL 4 support ([#13](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/13)) |
-| [@Carloj005](https://github.com/Carloj005) | Device icons, and the Ear (3) and Headphone (1) drawings ([#12](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/12)) |
-| [@zeeshan-origin](https://github.com/zeeshan-origin) | Asking before ringing the buds ([#1](https://github.com/SaiAungMinKhant/omarchy-nothing-buds/pull/1)) |
+<a href="https://github.com/SaiAungMinKhant"><img src="https://github.com/SaiAungMinKhant.png?size=100" width="50" height="50" alt="@SaiAungMinKhant" title="@SaiAungMinKhant: maintainer"></a>
+<a href="https://github.com/kasemeyer"><img src="https://github.com/kasemeyer.png?size=100" width="50" height="50" alt="@kasemeyer" title="@kasemeyer: Ear (3) and Headphone (1) support, codec selector"></a>
+<a href="https://github.com/coryblische"><img src="https://github.com/coryblische.png?size=100" width="50" height="50" alt="@coryblische" title="@coryblische: switching between paired buds"></a>
+<a href="https://github.com/johannSo"><img src="https://github.com/johannSo.png?size=100" width="50" height="50" alt="@johannSo" title="@johannSo: Qt 6.12 and OpenSSL 4 support"></a>
+<a href="https://github.com/Carloj005"><img src="https://github.com/Carloj005.png?size=100" width="50" height="50" alt="@Carloj005" title="@Carloj005: device icons"></a>
+<a href="https://github.com/zeeshan-origin"><img src="https://github.com/zeeshan-origin.png?size=100" width="50" height="50" alt="@zeeshan-origin" title="@zeeshan-origin: asking before ringing the buds"></a>
 
 [earctl](https://github.com/DaanHessen/earctl) by
 [@DaanHessen](https://github.com/DaanHessen) does the talking to the buds.
