@@ -58,7 +58,7 @@ function summary(state) {
 
 // Art per silhouette. The panel draws icons/<kind>-mask.png plus, for devices
 // with red on them, icons/<kind>-accent.png; the bar draws `glyph`, a
-// PhosphorIcon key.
+// GlyphIcon key.
 var DEVICE_ART = {
   "ear":           { glyph: "device-ear",            accent: true },
   "ear-stick":     { glyph: "device-ear-stick",      accent: true },

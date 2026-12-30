@@ -79,7 +79,7 @@ Ui.BarWidget {
     // painted there and scales it to the shared icon size, so a dot inside
     // would shrink the glyph and shift with it. The dot overlays below.
     iconComponent: Component {
-      PhosphorIcon {
+      GlyphIcon {
         iconSize: Style.bar.iconCanvas
         icon: Model.deviceArt(panelLoader.item ? panelLoader.item.deviceKind : "").glyph
         color: root.iconColor

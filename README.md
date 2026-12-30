@@ -304,8 +304,9 @@ drawings are by [@Carloj005](https://github.com/SaiAungMinKhant/omarchy-nothing-
 The rest is drawn in `icons/src/`: run `icons/src/build.sh` after editing an SVG
 there, and `node icons/src/test.mjs` after changing which device gets which art.
 
-The bundled [Phosphor Icons](https://phosphoricons.com) path data is also MIT.
-Its notice is in [licenses/phosphor-LICENSE](licenses/phosphor-LICENSE).
+The noise control and spatial audio icons are this plugin's own too, drawn in
+`GlyphIcon.qml`.
+
 `ConfirmCard.qml` is adapted from the Omarchy shell's ConfirmDialog, MIT,
 with its notice in [licenses/omarchy-LICENSE](licenses/omarchy-LICENSE).
 
